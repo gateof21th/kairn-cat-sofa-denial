@@ -8,6 +8,8 @@ One image, drawn entirely in code: an orange cat sits primly beside a teal sofa 
 
 `main.py` is a pure-stdlib cartoon renderer (no PIL, no assets, no network): it draws the scene with ellipse/polygon/thick-line primitives at 2x, box-downsamples for anti-aliased edges, and writes an 800x800 PNG (well under the 1 MiB / 1024x1024 gate) to `/output/entry.png` with a hand-rolled PNG encoder. No captions, no panels — one frame, staged so the innocent face and the wreckage read at thumbnail size.
 
+Revision: the claw tears now carry a pale frayed-fabric rim and pulled-thread ticks around a widened stuffing core, so each slash contrasts sharply with the teal upholstery even at thumbnail size. The evidence also closes in on the suspect — a torn scrap of teal sofa fabric (with its own mini claw tear) is trapped under the cat's paw, and two nervous sweat drops beside its head betray the otherwise prim, haloed innocence.
+
 ## Run it
 
 ```sh

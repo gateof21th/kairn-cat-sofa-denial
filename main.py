@@ -128,11 +128,18 @@ def stuffing(cv, cx, cy, s):
         cv.ellipse(cx + dx * s, cy + dy * s, r * s, r * s * 0.82, STUFF)
 
 
+FRAY = C("#e8f3d8")   # pale torn-fabric rim: makes tears pop on teal
+
+
 def claw_tear(cv, x, y, length, angle_deg, gap=17):
     """Three parallel tapered claw slashes, dark slit with stuffing inside.
 
     Each slash is a pointed lens shape (wide in the middle, sharp at both
     ends) so it reads as torn fabric at thumbnail size, not as a squiggle.
+    Revision: a pale frayed rim is drawn outside the dark slit and the
+    stuffing core is widened, so the tear contrasts with the teal fabric
+    even when the whole image is shrunk to a thumbnail; short fray ticks
+    stick out of the rim like pulled threads.
     """
     a = math.radians(angle_deg)
     px, py = math.cos(a), math.sin(a)
@@ -140,7 +147,13 @@ def claw_tear(cv, x, y, length, angle_deg, gap=17):
     for k, shrink in ((-1, 0.82), (0, 1.0), (1, 0.9)):
         ox, oy = x + qx * gap * k, y + qy * gap * k
         ln = length * shrink
-        for half_w, col in ((6.5, TEAL_XD), (3.6, STUFF)):
+        # fray ticks first, so the rim covers their roots
+        for t in (0.22, 0.42, 0.62, 0.82):
+            bx, by = ox + px * ln * t, oy + py * ln * t
+            for sgn in (-1, 1):
+                cv.line(bx, by, bx + qx * 13 * sgn - px * 4,
+                        by + qy * 13 * sgn - py * 4, 2.6, FRAY)
+        for half_w, col in ((9.5, FRAY), (7.0, TEAL_XD), (4.2, STUFF)):
             pts = []
             for i in range(9):                    # one edge, tip to tip
                 t = i / 8
@@ -301,6 +314,24 @@ def draw():
         for dy, tilt in [(-8, -14), (2, 0), (12, 14)]:
             cv.line(cx + sgn * 34, 500 + dy, cx + sgn * 96, 500 + dy + tilt,
                     3.5, WHITE)
+    # Revision evidence: a torn scrap of teal sofa fabric trapped under
+    # the left paw, frayed edges out -- the suspect is literally sitting
+    # on the proof. Drawn over the paws so it reads at thumbnail size.
+    cv.poly([(cx - 58, 702), (cx - 8, 688), (cx + 4, 732), (cx - 42, 748)],
+            TEAL_XD)
+    cv.poly([(cx - 52, 704), (cx - 12, 694), (cx - 2, 728), (cx - 38, 740)],
+            TEAL)
+    for fx, fy in [(cx - 56, 700), (cx - 30, 692), (cx - 46, 744)]:
+        cv.line(fx, fy, fx - 9, fy - 7, 3, FRAY)
+    claw_tear(cv, cx - 40, 702, 38, 38, gap=11)
+    stuffing(cv, cx - 14, 734, 10)
+    # Two big nervous sweat drops: the face says innocent, the sweat
+    # says otherwise. Bold blue on the cream wall for thumbnail contrast.
+    for dx, dy, s in [(104, 428, 1.0), (94, 492, 0.68)]:
+        cv.poly([(cx + dx, dy - 30 * s), (cx + dx - 13 * s, dy + 8 * s),
+                 (cx + dx + 13 * s, dy + 8 * s)], C("#2e7fb8"))
+        cv.ellipse(cx + dx, dy + 10 * s, 14 * s, 15 * s, C("#57b7e8"))
+        cv.ellipse(cx + dx - 5 * s, dy + 4 * s, 4.5 * s, 7 * s, WHITE)
     # a sprung sofa spring boinging out of the seat cushion
     spring = [(452 + (14 if i % 2 else -14), 560 - i * 11) for i in range(6)]
     cv.curve([(452, 566)] + spring, 5, C("#9aa3a8"))
